@@ -428,18 +428,18 @@ function openForm(title,fields,vals,cb,delCb){
 }
 
 /* ===== КОТИК ===== */
-const CAT=`<svg class="cat" viewBox="0 0 120 80" aria-label="Белый котик с серыми пятнышками"><path d="M24 46C6 44 2 24 14 17" fill="none" stroke="#DCD2E5" stroke-width="9" stroke-linecap="round"/><path d="M24 46C6 44 2 24 14 17" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/><rect x="30" y="58" width="8" height="17" rx="4" fill="#fff" stroke="#DCD2E5"/><rect x="45" y="60" width="8" height="15" rx="4" fill="#fff" stroke="#DCD2E5"/><rect x="68" y="60" width="8" height="15" rx="4" fill="#fff" stroke="#DCD2E5"/><rect x="82" y="58" width="8" height="17" rx="4" fill="#fff" stroke="#DCD2E5"/><ellipse cx="56" cy="48" rx="35" ry="19" fill="#fff" stroke="#DCD2E5"/><ellipse cx="40" cy="44" rx="8" ry="6" fill="#B9B0B6"/><ellipse cx="66" cy="54" rx="7" ry="5" fill="#B9B0B6"/><ellipse cx="54" cy="40" rx="4" ry="3" fill="#B9B0B6"/><path d="M84 25L86 8l10 13zM98 21l8-12 1 19z" fill="#fff" stroke="#DCD2E5" stroke-linejoin="round"/><path d="M87 21l1-8 5 8z" fill="#EADCE3"/><circle cx="93" cy="35" r="15" fill="#fff" stroke="#DCD2E5"/><ellipse cx="86" cy="29" rx="5" ry="4" fill="#B9B0B6"/><circle cx="98" cy="33" r="1.9" fill="#443344"/><circle cx="88" cy="33" r="1.9" fill="#443344"/><path d="M92 38l2 2 2-2z" fill="#D9A3B0"/><path d="M80 39l-9 1M80 42l-8 3M106 39l8 1M106 42l7 3" stroke="#B9B0B6" stroke-width=".9"/></svg>`;
-const YARN=`<svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="19" fill="#C9A5A9"/><circle cx="22" cy="22" r="19" fill="none" stroke="#76536F" stroke-width="1.5"/><path d="M6 18c10 6 22 6 32 0M5 26c12 6 24 6 34 0M12 8c8 8 8 20 0 28M30 8c-8 8-8 20 0 28" fill="none" stroke="#F5E5E8" stroke-width="1.4"/></svg>`;
-let lastCat=2;
-function catScene(big){const t=today(),ts=S.tasks.filter(x=>x.date===t),dn=ts.filter(x=>x.done).length,closed=dayGet(t).closed;const p=closed?1:(ts.length?dn/ts.length:0);const left=ts.length-dn;
+const CAT='<img class="cat" src="img/cat.webp" alt="Серый полосатый котик" width="460" height="593" draggable="false">';
+const YARN='<img src="img/yarn.webp" alt="Клубок ниток" width="420" height="420" draggable="false">';
+let lastCat=0;
+function catScene(big){const t=today(),ts=tasksOn(t),dn=ts.filter(x=>x.done).length,closed=dayGet(t).closed;const p=closed?1:(ts.length?dn/ts.length:0);const left=ts.length-dn;
  const msg=closed?'Клубок пойман! День закрыт: +5 баллов.':p===0?'Котик ждёт первую задачу. Каждая — +1 балл.':`Осталось задач: ${left}. Закрой их, и котик добежит до клубка.`;
- const to=2+Math.round(p*68);
- return`<section class="cats ${big?'big':''} fx"><div class="cats-top"><div><span class="eyebrow">Сегодня</span><b>${dn} из ${ts.length} задач</b></div><div class="pts">${ic('coin',17)} ${pts()} баллов</div></div><div class="track"><div class="runner" data-to="${to}" style="left:${lastCat}%">${CAT}</div><div class="yarn">${YARN}</div></div><p class="muted small">${msg}</p></section>`}
+ const to=Math.round(p*100)/100;
+ return`<section class="cats ${big?'big':''} fx"><div class="cats-top"><div><span class="eyebrow">Сегодня</span><b>${dn} из ${ts.length} задач</b></div><div class="pts">${ic('coin',17)} ${pts()} баллов</div></div><div class="track"><div class="runner" data-to="${to}" style="--p:${lastCat}">${CAT}</div><div class="yarn">${YARN}</div></div><p class="muted small">${msg}</p></section>`}
 
 /* ===== ГЛАВНАЯ И КАРТОЧКИ ===== */
 function dateLong(){return new Date().toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'})}
 function vHome(){
- const t=today(),dn=S.tasks.filter(x=>x.date===t),dd=dn.filter(x=>x.done).length,hs=S.habits.filter(h=>isDue(h,t)),hd=hs.filter(h=>hl(t)[h.id]).length,wk=focusWeek(),hr=new Date().getHours();
+ const t=today(),dn=tasksOn(t),dd=dn.filter(x=>x.done).length,hs=S.habits.filter(h=>isDue(h,t)),hd=hs.filter(h=>hl(t)[h.id]).length,wk=focusWeek(),hr=new Date().getHours();
  const g=hr<5?'Доброй ночи':hr<12?'Доброе утро':hr<18?'Добрый день':'Добрый вечер';
  const hint=hr<12?'Начни со стакана воды и главного дела.':hr<18?'Смотри на план по часам и не копи хвосты.':'Время подвести итог: что получилось и что перенести.';
  return`<section class="hero fx"><div style="position:relative;z-index:1"><span class="eyebrow">${dateLong()} · ${moonInfo().name}</span><h1>${g}, ${esc(S.profile.name)}</h1><p class="muted">${hint}</p></div><div class="hero-s"><div><b>${dd}/${dn.length}</b><span>задач</span></div><div><b>${hd}/${hs.length}</b><span>привычек</span></div><div><b>${fmtMin(wk.total)}</b><span>в фокусе за неделю</span></div></div></section>`
@@ -453,7 +453,7 @@ function startCard(){const t=today(),d=dayGet(t);const lab=['Совсем нет
 function partOf(time){if(!time)return'Без времени';const h=+time.slice(0,2);return h<12?'Утро':h<18?'День':'Вечер'}
 function taskRow(t,small){return`<div class="task ${t.done?'done':''}"><button class="chk ${t.done?'on':''}" data-a="tt" data-id="${t.id}" aria-label="Отметить">${t.done?ic('check',16):''}</button><div class="tt"><b>${esc(t.title)}</b><small>${t.time?esc(t.time)+' · ':''}${esc(t.sec||'')}</small></div><div class="tact">${!t.done&&t.time?`<button class="icon-btn" title="Сдвинуть на 15 минут" data-a="t15" data-id="${t.id}">+15</button>`:''}${!t.done?`<button class="icon-btn" title="Перенести на завтра" data-a="tnext" data-id="${t.id}">${ic('arrow',16)}</button>`:''}${small?'':`<button class="icon-btn" title="Изменить" data-a="tedit" data-id="${t.id}">${ic('edit',15)}</button><button class="icon-btn" title="Удалить" data-a="tdel" data-id="${t.id}">${ic('trash',15)}</button>`}</div></div>`}
 
-function planCard(){const t=today(),d=dayGet(t);const low=d.energy&&d.energy<=2&&!UI.showAll;const ts=S.tasks.filter(x=>x.date===t).sort(byTime);
+function planCard(){const t=today(),d=dayGet(t);const low=d.energy&&d.energy<=2&&!UI.showAll;const ts=tasksOn(t).sort(byTime);
  let body;
  if(low)body=`<div class="note">Щадящий режим: энергия ${d.energy}. Сегодня главное — одно дело: <b>${esc(d.main||'выбери его в «Старте дня»')}</b>. Остальное подождёт.</div><button class="btn sec sm" data-a="showall">Показать весь план (${ts.length})</button>`;
  else if(!ts.length)body=empty('calendar','На сегодня задач нет','Добавь первую, и котик побежит к клубку','Добавить задачу','tadd');
@@ -471,15 +471,15 @@ function focusCard(){const T=S.timer,wk=focusWeek(),l=tLeft(),tot=T.min*60;const
  <div class="grp">Время в фокусе за неделю — ${fmtMin(wk.total)}</div><div class="bars">${Object.keys(wk.by).length?Object.entries(wk.by).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="brow"><span>${esc(k)}</span>${bar(v,Math.max(...Object.values(wk.by)))}<span>${v} мин</span></div>`).join(''):'<p class="muted small">Пока пусто. Запусти первый таймер.</p>'}</div></section>`}
 
 function habitsCard(){const t=today();const anchors=[...ANCH,...new Set(S.habits.map(h=>h.anchor).filter(a=>!ANCH.includes(a)))];
- const body=S.habits.length?anchors.map(a=>{const l=S.habits.filter(h=>h.anchor===a);return l.length?`<div class="grp">${esc(a)}</div>${l.map(h=>{const due=isDue(h,t),on=!!hl(t)[h.id];return`<div class="hab ${due?'':'off'}"><div class="tt"><b>${esc(h.title)}</b><small>${due?'':'сегодня не по графику · '}серия: ${streak(h)} дн.</small></div><span class="fl">${ic('flame',15)}${streak(h)}</span><button class="sw ${on?'on':''}" data-a="th" data-id="${h.id}" ${due?'':'disabled'} aria-pressed="${on}" aria-label="${esc(h.title)}"><i></i></button></div>`}).join('')}`:''}).join(''):empty('check','Привычек пока нет','Добавь первую привычку','Добавить','hadd');
- return`<section class="card fx"><div class="row sp"><h3>Привычки</h3><span class="chip">${ic('flame',14)} серия дней: ${closeStreak()}</span></div>${body}</section>`}
+ const body=S.habits.length?anchors.map(a=>{const l=S.habits.filter(h=>h.anchor===a);return l.length?`<div class="grp">${esc(a)}</div>${l.map(h=>{const due=isDue(h,t),on=!!hl(t)[h.id];return`<div class="hab ${due?'':'off'}"><div class="tt"><b>${esc(h.title)}</b><small>${due?'':'сегодня не по графику · '}серия: ${streak(h)} дн.</small></div><span class="fl">${ic('flame',15)}${streak(h)}</span><button class="sw ${on?'on':''}" data-a="th" data-id="${h.id}" ${due?'':'disabled'} aria-pressed="${on}" aria-label="${esc(h.title)}"><i></i></button><button class="icon-btn" data-a="hedit" data-id="${h.id}" aria-label="Изменить привычку">${ic('edit',14)}</button></div>`}).join('')}`:''}).join(''):empty('check','Привычек пока нет','Добавь первую привычку','Добавить','hadd');
+ return`<section class="card fx"><div class="row sp"><h3>Привычки</h3><div class="row"><span class="chip">${ic('flame',14)} серия дней: ${closeStreak()}</span><button class="icon-btn" data-a="hadd" aria-label="Новая привычка">${ic('plus',16)}</button></div></div>${body}</section>`}
 
 function careCard(compact){const due=S.care.filter(c=>careOver(c)>=0).sort((a,b)=>careOver(b)-careOver(a));
  return`<section class="card fx"><div class="row sp"><h3>Дом и питомцы сегодня</h3><button class="btn sec sm" data-a="go" data-v="care">Всё</button></div>${due.length?due.slice(0,compact?7:99).map(c=>`<div class="task"><button class="chk" data-a="cdone" data-id="${c.id}" aria-label="Сделано"></button><div class="tt"><b>${esc(c.title)}</b><small>${esc(c.group)}${careOver(c)>0?' · просрочено на '+careOver(c)+' дн.':''}</small></div></div>`).join('')+(compact&&due.length>7?`<p class="muted small">…и ещё ${due.length-7}</p>`:''):empty('paw','Всё сделано','Растения, рыбки, кошки и попугаи довольны')}</section>`}
 
 function summaryCard(full){const t=today(),d=dayGet(t),hr=new Date().getHours();
  if(!full&&hr<17&&!d.closed)return`<section class="card fx t-lav"><h3>Итог дня</h3><p class="muted">Вечером здесь появится итог: одно слово, три строки и кнопка «закрыть день» с конфетти.</p><button class="btn sec sm" data-a="go" data-v="day" data-sub="sum">Открыть сейчас</button></section>`;
- const und=S.tasks.filter(x=>x.date===t&&!x.done);const L=d.lines||['','',''];
+ const und=tasksOn(t).filter(x=>!x.done);const L=d.lines||['','',''];
  return`<section class="card fx t-pow"><div class="row sp"><h3>Итог дня</h3>${d.closed?`<span class="badge">день закрыт</span>`:''}</div>
  <label class="lbl">Одно слово про день</label><input type="text" data-c="word" value="${esc(d.word||'')}" placeholder="например: спокойно">
  <label class="lbl">Что получилось (3 строки)</label>${[0,1,2].map(i=>`<input type="text" style="margin-bottom:6px" data-c="line" data-i="${i}" value="${esc(L[i]||'')}" placeholder="${i+1}.">`).join('')}
@@ -487,10 +487,11 @@ function summaryCard(full){const t=today(),d=dayGet(t),hr=new Date().getHours();
  <div class="mt">${d.closed?`<button class="btn sec" data-a="reopen">Открыть день снова</button>`:`<button class="btn" data-a="close">${ic('sparkle',17)} Закрыть день</button>`}</div></section>`}
 
 /* ===== ДЕНЬ ===== */
-function vDay(){const t=today(),ts=S.tasks.filter(x=>x.date===t),dn=ts.filter(x=>x.done).length,cur=UI.sub.day;
- const tabs=[['today','Сегодня'],['week','Неделя'],['focus','Фокус'],['sum','Итог и календарь']];
+function vDay(){const t=today(),ts=tasksOn(t),dn=ts.filter(x=>x.done).length,cur=UI.sub.day;
+ const tabs=[['today','Сегодня'],['cal','Календарь'],['week','Неделя'],['focus','Фокус'],['sum','Итог и календарь']];
  let body='';
- if(cur==='today'){const old=S.tasks.filter(x=>x.date<t&&!x.done);body=(old.length?`<div class="note mt" style="background:var(--sp)">Незавершённых задач за прошлые дни: <b>${old.length}</b>. <button class="btn sm" data-a="carry" data-all="1">Перенести на сегодня</button></div>`:'')+`<div class="grid">${startCard()}${planCard()}${habitsCard()}${careCard(true)}</div>`}
+ if(cur==='today'){const old=S.tasks.filter(x=>x.date<t&&!x.done&&!x.rep);body=(old.length?`<div class="note mt" style="background:var(--sp)">Незавершённых задач за прошлые дни: <b>${old.length}</b>. <button class="btn sm" data-a="carry" data-all="1">Перенести на сегодня</button></div>`:'')+`<div class="grid">${startCard()}${planCard()}${habitsCard()}${careCard(true)}</div>`}
+ else if(cur==='cal')body=calView();
  else if(cur==='week')body=weekView();
  else if(cur==='focus')body=`<div class="grid">${focusCard()}${focusLog()}</div>`;
  else body=`<div class="grid">${summaryCard(true)}${calCard()}</div>`;
@@ -503,7 +504,7 @@ function weekView(){const mon=UI.wk||mondayOf(today()),t=today();const goals=S.g
  const days=Array.from({length:7},(_,i)=>addD(mon,i));
  return`<div class="row sp mt"><div class="row"><button class="icon-btn" data-a="wkn" data-n="-1">${ic('cl',16)}</button><b>${fmtD(mon)} — ${fmtD(addD(mon,6))}</b><button class="icon-btn" data-a="wkn" data-n="1">${ic('cr',16)}</button></div><button class="btn sec sm" data-a="carry">Перенести невыполненное на сегодня</button></div>
  <section class="card t-lav fx mt"><div class="row sp"><h3>Цели недели</h3><button class="icon-btn" data-a="gadd" data-w="${mon}">${ic('plus',16)}</button></div>${goals.length?goals.map(g=>`<div class="task ${g.done?'done':''}"><button class="chk ${g.done?'on':''}" data-a="gt" data-id="${g.id}">${g.done?ic('check',16):''}</button><div class="tt"><b>${esc(g.title)}</b></div><button class="icon-btn" data-a="gedit" data-id="${g.id}">${ic('edit',15)}</button><button class="icon-btn" data-a="gdel" data-id="${g.id}">${ic('trash',15)}</button></div>`).join(''):empty('star','Целей на неделю нет','Поставь 2–3 цели, больше не нужно','Добавить цель','gadd','data-w="'+mon+'"')}</section>
- <div class="wk">${days.map(d=>{const l=S.tasks.filter(x=>x.date===d).sort(byTime);return`<div class="${d===t?'today':''}"><h4>${fmtD(d)}<button class="icon-btn" style="width:28px;height:28px;min-width:28px" data-a="tadd" data-d="${d}">${ic('plus',14)}</button></h4>${l.length?l.map(x=>taskRow(x,false)).join(''):'<p class="muted tiny">нет задач</p>'}</div>`}).join('')}</div>`}
+ <div class="wk">${days.map(d=>{const l=tasksOn(d).sort(byTime);return`<div class="${d===t?'today':''}"><h4>${fmtD(d)}<button class="icon-btn" style="width:28px;height:28px;min-width:28px" data-a="tadd" data-d="${d}">${ic('plus',14)}</button></h4>${l.length?l.map(x=>taskRow(x,false)).join(''):'<p class="muted tiny">нет задач</p>'}</div>`}).join('')}</div>`}
 
 function calCard(){const cm=UI.cm||today().slice(0,7);const[y,m]=cm.split('-').map(Number);const first=new Date(y,m-1,1),n=new Date(y,m,0).getDate(),off=(first.getDay()+6)%7,t=today();
  let cells=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].map(x=>`<div class="h">${x}</div>`).join('')+'<div class="d x"></div>'.repeat(off);
@@ -514,17 +515,17 @@ function calCard(){const cm=UI.cm||today().slice(0,7);const[y,m]=cm.split('-').m
 
 /* ===== ТЕЛО ===== */
 function vBody(){const t=today(),d=dayGet(t),cur=UI.sub.body,hs=S.habits.filter(h=>isDue(h,t)),hd=hs.filter(h=>hl(t)[h.id]).length,ci=cycleInfo();
- const tabs=[['habits','Привычки'],['month','Трекер месяца'],['water','Вода и сон'],['cycle','Цикл'],['train','Тренировки'],['food','Питание']];
- const body={habits:bodyHabits,month:bodyMonth,water:bodyWater,cycle:bodyCycle,train:bodyTrain,food:bodyFood}[cur]();
+ const tabs=[['habits','Привычки'],['month','Трекер месяца'],['water','Вода и сон'],['cycle','Цикл'],['train','Тренировки'],['food','Питание'],['wheel','Колесо баланса']];
+ const body={wheel:wheelView,habits:bodyHabits,month:bodyMonth,water:bodyWater,cycle:bodyCycle,train:bodyTrain,food:bodyFood}[cur]();
  return secHead('sh2','Тело и состояние','Привычки, вода, сон, цикл, тренировки и питание — мягко и без давления.','heart',[[hd+'/'+hs.length,'привычек'],[(d.water||0)+' мл','вода сегодня'],[d.sleep!=null?d.sleep+' ч':'—','сон'],[ci&&!ci.late?ci.day+' д.':'—','день цикла']])+tabsHtml(tabs,cur,'bsub')+body}
 function bodyHabits(){const w=Array.from({length:7},(_,i)=>addD(today(),-i));
- const rows=S.habits.map(h=>{const due=w.filter(d=>isDue(h,d)),done=due.filter(d=>hl(d)[h.id]).length;return`<div class="task"><div class="tt"><b>${esc(h.title)}</b><small>${esc(h.anchor)} · ${h.every>1?'каждые '+h.every+' дн.':'каждый день'} · за 7 дней: ${done}/${due.length}</small></div><button class="icon-btn" data-a="hedit" data-id="${h.id}">${ic('edit',15)}</button><button class="icon-btn" data-a="hdel" data-id="${h.id}">${ic('trash',15)}</button></div>`}).join('');
+ const rows=S.habits.map(h=>{const due=w.filter(d=>isDue(h,d)),done=due.filter(d=>hl(d)[h.id]).length;return`<div class="task"><div class="tt"><b>${esc(h.title)}</b><small>${esc(h.anchor)} · ${habSched(h)} · за 7 дней: ${done}/${due.length}</small></div><button class="icon-btn" data-a="hedit" data-id="${h.id}">${ic('edit',15)}</button><button class="icon-btn" data-a="hdel" data-id="${h.id}">${ic('trash',15)}</button></div>`}).join('');
  return`<div class="grid">${habitsCard()}<section class="card fx"><div class="row sp"><h3>Мои привычки и якоря</h3><button class="icon-btn" data-a="hadd">${ic('plus',16)}</button></div><p class="muted small">Якорь — это «после чего» ты делаешь привычку. Так её проще не забывать.</p>${rows||empty('check','Пусто','','Добавить','hadd')}</section></div>`}
 function bodyMonth(){const hm=UI.hm||today().slice(0,7),[y,m]=hm.split('-').map(Number),n=new Date(y,m,0).getDate(),t=today();
  let tot=0,done=0;
  const head='<tr><th></th>'+Array.from({length:n},(_,i)=>`<th>${i+1}</th>`).join('')+'</tr>';
- const rows=S.habits.map(h=>`<tr><td class="n">${esc(h.title.split('(')[0].trim())}</td>`+Array.from({length:n},(_,i)=>{const d=hm+'-'+pad(i+1),due=isDue(h,d),on=!!hl(d)[h.id];if(due&&d<=t){tot++;if(on)done++}return`<td class="c ${on?'on':''} ${due?'':'na'} ${d===t?'t':''}" ${due?`data-a="hcell" data-id="${h.id}" data-d="${d}"`:''}></td>`}).join('')+'</tr>').join('');
- return`<section class="card fx mt"><div class="row sp"><div class="row"><button class="icon-btn" data-a="hmn" data-n="-1">${ic('cl',16)}</button><h3 style="text-transform:capitalize">${monthName(hm)}</h3><button class="icon-btn" data-a="hmn" data-n="1">${ic('cr',16)}</button></div><span class="chip">выполнено ${pct(done,tot)}%</span></div><p class="muted small">Нажимай на клеточки, чтобы отметить. Серые клетки — не по графику.</p>${S.habits.length?`<div class="hg"><table>${head}${rows}</table></div>`:empty('check','Нет привычек','','Добавить','hadd')}</section>`}
+ const rows=S.habits.map(h=>`<tr><td class="n" data-a="hedit" data-id="${h.id}" role="button">${esc(h.title.split('(')[0].trim())}</td>`+Array.from({length:n},(_,i)=>{const d=hm+'-'+pad(i+1),due=isDue(h,d),on=!!hl(d)[h.id];if(due&&d<=t){tot++;if(on)done++}return`<td class="c ${on?'on':''} ${due?'':'na'} ${d===t?'t':''}" ${due?`data-a="hcell" data-id="${h.id}" data-d="${d}"`:''}></td>`}).join('')+'</tr>').join('');
+ return`<section class="card fx mt"><div class="row sp"><div class="row"><button class="icon-btn" data-a="hmn" data-n="-1">${ic('cl',16)}</button><h3 style="text-transform:capitalize">${monthName(hm)}</h3><button class="icon-btn" data-a="hmn" data-n="1">${ic('cr',16)}</button></div><div class="row"><span class="chip">выполнено ${pct(done,tot)}%</span><button class="icon-btn" data-a="hadd" aria-label="Новая привычка">${ic('plus',16)}</button></div></div><p class="muted small">Нажимай на клеточки, чтобы отметить, на название привычки, чтобы изменить. Серые клетки — не по графику.</p>${S.habits.length?`<div class="hg"><table>${head}${rows}</table></div>`:empty('check','Нет привычек','','Добавить','hadd')}</section>`}
 function bodyWater(){const t=today(),d=dayGet(t),norm=S.profile.waterNorm,w=d.water||0,g=Math.round(norm/250),f=Math.min(g,Math.floor(w/250));
  const days=Array.from({length:7},(_,i)=>addD(t,6-i)),sg=S.profile.sleepGoal;const sl=days.map(x=>dayGet(x).sleep);const sv=sl.filter(x=>x!=null);const avg=sv.length?(sv.reduce((a,b)=>a+b,0)/sv.length).toFixed(1):'—';
  return`<div class="grid"><section class="card t-lav fx"><h3>Вода сегодня</h3><div class="stat"><b>${w} мл</b><span>из ${norm} мл</span></div>${bar(w,norm)}<div class="glasses">${Array.from({length:g},(_,i)=>`<i class="${i<f?'f':''}"></i>`).join('')}</div>
@@ -553,7 +554,7 @@ function vCare(){const over=S.care.filter(c=>careOver(c)>=0).length;const groups
  `<div class="grid">${groups.map(g=>{const l=S.care.filter(c=>c.group===g);return`<section class="card fx t-sage"><h3>${ic(gi[g]||'leaf',20)} ${esc(g)}</h3>${l.length?l.map(c=>{const o=careOver(c);return`<div class="task"><button class="chk ${o<0?'on':''}" data-a="cdone" data-id="${c.id}">${o<0?ic('check',16):''}</button><div class="tt"><b>${esc(c.title)}</b><small>каждые ${c.every} дн. · ${o<0?'следующий раз '+fmtD(careDue(c)):o===0?'сегодня':'просрочено на '+o+' дн.'}</small></div><button class="icon-btn" data-a="cedit" data-id="${c.id}">${ic('edit',15)}</button><button class="icon-btn" data-a="cdelc" data-id="${c.id}">${ic('trash',15)}</button></div>`}).join(''):'<p class="muted small">Пока нет дел</p>'}</section>`}).join('')}</div>`}
 
 /* ===== ИГРА ===== */
-function vGame(){const cur=UI.sub.game,t=today(),done=S.tasks.filter(x=>x.done).length;
+function vGame(){const cur=UI.sub.game,t=today(),done=doneTotal();
  const tabs=[['cat','Котик'],['shop','Магазин наград'],['wish','Вишлист и копилка']];
  let body='';
  if(cur==='cat')body=catScene(true)+`<div class="grid"><section class="card fx"><h3>Как зарабатывать баллы</h3><div class="kv"><span>Выполненная задача</span><b>+1</b></div><div class="kv"><span>Закрытый день</span><b>+5</b></div><div class="kv"><span>Всего заработано</span><b>${S.game.earned}</b></div><div class="kv"><span>Потрачено в магазине</span><b>${S.game.spent}</b></div><div class="kv"><span>Выполнено задач</span><b>${done}</b></div><div class="kv"><span>Закрытых дней подряд</span><b>${closeStreak()}</b></div></section><section class="card fx"><h3>Последние покупки</h3>${S.game.bought.length?S.game.bought.slice(-6).reverse().map(b=>`<div class="kv"><span>${esc(b.title)}<br><small class="muted">${fmtD(b.date)}</small></span><b>−${b.price}</b></div>`).join(''):empty('gift','Пока ничего','Загляни в магазин наград')}</section></div>`;
@@ -571,7 +572,7 @@ function topbar(){return`<header class="top"><div class="top-in"><div class="log
 function botnav(){return`<nav class="bnav">${NAV.map(n=>`<button class="${UI.view===n[0]?'on':''}" data-a="go" data-v="${n[0]}">${ic(n[2],20)}${n[1]}</button>`).join('')}</nav>`}
 const VIEWS={home:vHome,day:vDay,body:vBody,learn:()=>vLearn(),care:vCare,game:vGame,data:vData};
 let lastKey='';function render(){const y=window.scrollY;const key=UI.view+'|'+JSON.stringify(UI.sub)+'|'+UI.tarot+'|'+B.tab+'|'+B.open;const same=key===lastKey;lastKey=key;const a=$('#app');a.innerHTML=topbar()+'<main class="wrap">'+VIEWS[UI.view]()+'</main>'+botnav();a.classList.toggle('still',same);afterRender();window.scrollTo(0,y)}
-function afterRender(){$$('.runner').forEach(r=>{const to=+r.dataset.to;requestAnimationFrame(()=>requestAnimationFrame(()=>{r.style.left=to+'%'}));lastCat=to})}
+function afterRender(){$$('.runner').forEach(r=>{const to=+r.dataset.to;requestAnimationFrame(()=>requestAnimationFrame(()=>{r.style.setProperty('--p',to)}));lastCat=to})}
 function go(v,sub){UI.view=v;if(sub){if(v==='day')UI.sub.day=sub}render();window.scrollTo(0,0)}
 
 /* ===== ЗАСТАВКА ===== */
@@ -586,8 +587,8 @@ function splashEnd(){const el=$('.splash');if(el)el.remove();dayset(today()).spl
 /* ===== ОБУЧЕНИЕ ===== */
 function vLearn(){const cur=UI.sub.learn,tabs=[['books','Книги'],['tarot','Таро'],['hand','Почерк'],['magic','Magic'],['bud','Буддизм']];
  const body={books:lBooks,tarot:vTarot,hand:lHand,magic:lMagic,bud:lBud}[cur]();
- const bd=Object.keys(S.bud.done).length,lc=Object.keys(S.tarot.learned).length,rd=S.books.filter(b=>b.status==='Прочитано').length;
- return secHead('sh4','Обучение','Книги, Таро, почерк, первые магические практики и буддизм: спокойно и по шагам.','book',[[rd,'книг прочитано'],[lc+'/78','карт Таро'],[bd+'/10','тем буддизма']])+tabsHtml(tabs,cur,'lsub')+body}
+ const bd=S.bud2&&S.bud2.read?Object.keys(S.bud2.read).length:0,lc=Object.keys(S.tarot.learned).length,rd=S.books.filter(b=>b.status==='Прочитано').length;
+ return secHead('sh4','Обучение','Книги, Таро, почерк, первые магические практики и буддизм: спокойно и по шагам.','book',[[rd,'книг прочитано'],[lc+'/78','карт Таро'],[bd+'/15','тем буддизма']])+tabsHtml(tabs,cur,'lsub')+body}
 
 /* --- книги --- */
 function lBooks(){const st=['Читаю','Хочу прочитать','Прочитано'];
@@ -609,13 +610,12 @@ function lMagic(){const m=moonInfo();
 /* ===== ТАРО ===== */
 const T={sel:0,flt:'all',rev:false,symCard:0,sym:null,quiz:null,srs:null,sp:null,cb:null,intu:null,mat:null,dict:'all',seph:null,exTypes:'mix'};
 const SUITCOL={'Жезлы':['#F1E9DA','#F5E5E8'],'Кубки':['#F0E7F2','#FBF8F6'],'Мечи':['#E7EBE5','#F0E7F2'],'Пентакли':['#F1E9DA','#E7EBE5'],'—':['#F5E5E8','#DCD2E5']};
-function cardSVG(c,o={}){const col=SUITCOL[c.suit]||SUITCOL['—'];const slots=c.sym.length>=4?[[75,120],[165,120],[75,245],[165,245]]:[[120,115],[68,245],[172,245]];const id='g'+c.id+(o.mini?'m':'');
- let s=`<svg viewBox="0 0 240 380" style="width:100%;height:auto;display:block" role="img" aria-label="${o.hide?'Карта Таро':esc(c.name)}"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${col[0]}"/><stop offset="1" stop-color="${col[1]}"/></linearGradient></defs><rect x="2" y="2" width="236" height="376" rx="18" fill="url(#${id})" stroke="#D5B98C" stroke-width="2"/><rect x="12" y="12" width="216" height="356" rx="12" fill="none" stroke="#76536F" stroke-opacity=".3"/><g ${o.rev?'transform="rotate(180 120 190)"':''}>`;
- if(!o.hide)s+=`<text x="120" y="44" text-anchor="middle" font-family="Lora,Georgia,serif" font-size="22" fill="#76536F">${esc(c.num)}</text>`;
- s+=`<g transform="translate(70 135) scale(2.5)" opacity=".15" fill="none" stroke="#443344" stroke-width="2">${G[c.sym[0][0]]}</g>`;
- c.sym.forEach((y,i)=>{const p=slots[i];s+=`<g class="hs ${o.sel===i?'on':''}" ${o.hot?`data-a="trhs" data-i="${i}" tabindex="0"`:''} transform="translate(${p[0]} ${p[1]})"><circle r="27"/><g class="gl" transform="translate(-14 -14) scale(.7)">${G[y[0]]}</g></g>`});
- if(!o.hide)s+=`<text x="120" y="352" text-anchor="middle" font-family="Lora,Georgia,serif" font-size="${c.name.length>16?16:19}" fill="#443344">${esc(c.name)}</text>`;
- return s+'</g></svg>'}
+function cardSVG(c,o={}){
+ const lab=o.hide?'Карта Таро':esc(c.name);
+ const img=`<div class="cimg ${o.hide?'hid':''}"><img src="img/tarot/${c.id}.jpg" alt="${lab}" draggable="false" ${o.rev?'class="rv"':''} loading="lazy"></div>`;
+ if(!o.hot)return img;
+ const slots=c.sym.map((y,i)=>`<button class="hs ${o.sel===i?'on':''}" data-a="trhs" data-i="${i}" aria-label="${esc(y[1])}"><svg viewBox="0 0 54 54" width="44" height="44"><circle cx="27" cy="27" r="25"/><g class="gl" transform="translate(13 13) scale(.7)">${G[y[0]]}</g></svg></button>`).join('');
+ return img+`<div class="hsrow">${slots}</div>`}
 
 function vTarot(){const tabs=[['prog','Прогресс'],['study','Изучение'],['sym','Символика'],['learn','Обучение'],['dict','Словарь'],['cards','Карточки'],['spread','Расклады'],['combo','Сочетания'],['intu','Интуиция'],['test','Тесты'],['mat','Мой материал']];
  return tabsHtml(tabs,UI.tarot,'ttab')+({prog:tProg,study:tStudy,sym:tSym,learn:tLearn,dict:tDict,cards:tCards,spread:tSpread,combo:tCombo,intu:tIntu,test:tTest,mat:tMat}[UI.tarot])()}
@@ -759,7 +759,7 @@ const find=(arr,id)=>arr.find(x=>x.id===id);
 function endTimerIfDone(){const T0=S.timer;if(T0.run&&Date.now()>=T0.endsAt){S.focus.push({id:uid(),date:today(),section:T0.section,min:T0.min});T0.run=false;T0.left=T0.min*60;save();toast('Фокус завершён: +'+T0.min+' мин');render();return true}return false}
 setInterval(()=>{if(!S||!S.timer.run)return;if(endTimerIfDone())return;const l=tLeft(),tot=S.timer.min*60,C=2*Math.PI*66;$$('.tm').forEach(e=>e.textContent=fmt(l));$$('.ring-p').forEach(e=>e.setAttribute('stroke-dashoffset',C*(1-l/tot)))},1000);
 
-function toggleTask(t){t.done=!t.done;if(t.done&&!t.paid){t.paid=true;S.game.earned+=1;toast('+1 балл')}if(t.done){const ts=S.tasks.filter(x=>x.date===t.date);if(ts.every(x=>x.done)&&t.date===today())toast('Все задачи выполнены! Можно закрыть день')}}
+function toggleTask(t){t.done=!t.done;if(t.done&&!t.paid){t.paid=true;S.game.earned+=1;toast('+1 балл')}if(t.done){const ts=tasksOn(t.date);if(ts.every(x=>x.done)&&t.date===today())toast('Все задачи выполнены! Можно закрыть день')}}
 function shiftTime(s){const[h,m]=s.split(':').map(Number);let x=Math.min(23*60+59,h*60+m+15);return pad(Math.floor(x/60))+':'+pad(x%60)}
 function qRecord(z){if(z.where==='test')S.tarot.tests.push({id:uid(),date:today(),topic:z.topic,score:z.score,total:z.qs.length});save()}
 function startMat(id){const m=find(S.tarot.mats,id);if(!m)return;const items=parseMat(m.text);if(!items.length){toast('Мало текста для заданий: добавь строки «Термин — определение» или длинные предложения');return}
@@ -779,7 +779,7 @@ tnext:e=>{const t=find(S.tasks,e.id);if(t){t.date=addD(t.date,1);commit();toast(
 tedit:e=>{const t=find(S.tasks,e.id);if(t)taskForm(t)},
 tdel:e=>{if(confirm('Удалить задачу?')){S.tasks=S.tasks.filter(x=>x.id!==e.id);commit()}},
 moveall:()=>{S.tasks.filter(x=>x.date===today()&&!x.done).forEach(x=>x.date=addD(x.date,1));commit();toast('Перенесено на завтра')},
-carry:()=>{let n=0;S.tasks.filter(x=>x.date<today()&&!x.done).forEach(x=>{x.date=today();n++});commit();toast(n?'Перенесено задач: '+n:'Нечего переносить')},
+carry:()=>{let n=0;S.tasks.filter(x=>x.date<today()&&!x.done&&!x.rep).forEach(x=>{x.date=today();n++});commit();toast(n?'Перенесено задач: '+n:'Нечего переносить')},
 close:()=>{const d=dayset(today());d.closed=true;if(!d.paid){d.paid=true;S.game.earned+=5;toast('День закрыт: +5 баллов')}else toast('День закрыт');save();render();confetti()},
 reopen:()=>{dayset(today()).closed=false;commit()},
 tmin:e=>{S.timer.min=+e.n;if(!S.timer.run)S.timer.left=S.timer.min*60;commit()},

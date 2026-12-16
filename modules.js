@@ -9,8 +9,8 @@ const ICON_NAMES={sparkle:'Искра',leaf:'Лист',book:'Книга',heart:'
 const BUILTIN=[['home','Главная','home'],['day','День','sun'],['learn','Учёба','book'],['care','Дом','paw'],['body','Тело','heart'],['lists','Списки','list'],['game','Игра','game']];
 const HEAD2ID={'День и планы':'day','Тело и состояние':'body','Дом и питомцы':'care','Игра и награды':'game','Обучение':'learn','Данные и настройки':'data'};
 const SUBTABS={
- day:{act:'dsub',tabs:[['today','Сегодня'],['week','Неделя'],['focus','Фокус'],['sum','Итог и календарь']]},
- body:{act:'bsub',tabs:[['habits','Привычки'],['month','Трекер месяца'],['water','Вода и сон'],['cycle','Цикл'],['train','Тренировки'],['food','Питание']]},
+ day:{act:'dsub',tabs:[['today','Сегодня'],['cal','Календарь'],['week','Неделя'],['focus','Фокус'],['sum','Итог и календарь']]},
+ body:{act:'bsub',tabs:[['habits','Привычки'],['month','Трекер месяца'],['water','Вода и сон'],['cycle','Цикл'],['train','Тренировки'],['food','Питание'],['wheel','Колесо баланса']]},
  learn:{act:'lsub',tabs:[['books','Книги'],['tarot','Таро'],['hand','Почерк'],['magic','Magic'],['bud','Буддизм']]},
  game:{act:'gsub',tabs:[['cat','Котик'],['shop','Магазин наград'],['wish','Вишлист и копилка']]}
 };

@@ -75,6 +75,8 @@ function migrate(o){
  if(!r.nav||typeof r.nav!=='object')r.nav={};
  r.nav=Object.assign({order:[],hidden:{},names:{},tabs:{},custom:[]},r.nav);
  if(!Array.isArray(r.lists))r.lists=[];
+ if(!Array.isArray(r.cats))r.cats=[];
+ r.tasks.forEach(t=>{if(t.rep&&!t.ex){t.ex=t.ex||{};t.ov=t.ov||{};t.doneOn=t.doneOn||{};t.paidOn=t.paidOn||{}}});
  return r;
 }
 
