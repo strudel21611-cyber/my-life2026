@@ -174,3 +174,15 @@ button.hs.on circle{fill:var(--acc)}button.hs.on .gl{stroke:var(--on)}
 #bd2q{margin:8px 0}
 .kv[hidden]{display:none!important}
 button.lesson{border:0;background:none;color:inherit;font:inherit;cursor:pointer}
+/* Таро: подробные разборы */
+.dtx{font-family:var(--serif);font-size:15.5px;line-height:1.55;margin:4px 0 8px}
+.dtx.muted{color:var(--mute)}
+/* Удобство: большие области нажатия (iPhone рекомендует не меньше 44 px) */
+[data-a="tt"],[data-a="cdone"],[data-a="hex"],[data-a="mtop"],[data-a="tadd"],[data-a="wadd"],[data-a="wchk"],[data-a="gt"],[data-a="maindone"],[data-a="bd2ex"]{position:relative}
+[data-a="tt"]::after,[data-a="cdone"]::after,[data-a="hex"]::after,[data-a="mtop"]::after,[data-a="tadd"]::after,[data-a="wadd"]::after,[data-a="wchk"]::after,[data-a="gt"]::after,[data-a="maindone"]::after,[data-a="bd2ex"]::after{content:"";position:absolute;inset:-9px}
+[data-a="hedit"]{min-height:44px;display:flex;align-items:center}
+.tab[data-a="trpick"]{min-height:40px;padding:8px 12px!important}
+[data-a="tmin"]{min-height:44px}
+[data-a="th"]{min-height:38px}
+button,.btn,.tab{touch-action:manipulation}
+input[type=range]{min-height:36px}
